@@ -1,0 +1,14 @@
+# 개인 자료·비밀
+/Private/
+/CLAUDE.local.md
+.env
+*.env
+
+# 프로젝트 클론 (프로젝트마다 저장소가 따로 있음. 목록은 Projects/INDEX.json)
+Projects/*/
+
+# OS·편집기 잡파일
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/settings.local.json
