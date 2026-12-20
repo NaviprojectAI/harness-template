@@ -2,7 +2,7 @@
   "permissions": {
     "deny": [
       "Read(./.env)",
-      "Read(./**/.env)",
+      "Read(**/.env)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(git reset --hard:*)"
@@ -16,7 +16,8 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\"",
-            "onFailure": "continue"
+            "onFailure": "continue",
+            "timeout": 60
           }
         ]
       },
@@ -25,7 +26,8 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/scripts/list-skills.sh\"",
-            "onFailure": "continue"
+            "onFailure": "continue",
+            "timeout": 10
           }
         ]
       }
@@ -37,7 +39,7 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-commit.sh\"",
-            "onFailure": "continue"
+            "onFailure": "block"
           }
         ]
       }

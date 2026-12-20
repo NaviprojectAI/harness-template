@@ -12,3 +12,12 @@ Projects/*/
 Thumbs.db
 .vscode/
 .claude/settings.local.json
+
+# 임시 파일 (청소 스킬이 지움)
+/Temp/
+
+# 비밀 꼴 (키·인증서)
+.env.*
+!.env.example
+*.pem
+*.key

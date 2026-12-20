@@ -5,13 +5,14 @@ description: 이 저장소를 처음 쓰는 사람을 등록한다. 내 이름�
 
 # 온보딩
 
-처음 쓰는 사람을 팀에 등록한다. 결과물은 네 가지다.
+처음 쓰는 사람을 팀에 등록한다. 결과물은 다섯 가지다.
 
 | 파일 | 내용 | 저장소에 올라가나 |
 |---|---|---|
 | `Private/<영문이름>/config.json` | 나는 누구인가 | 아니오 (내 컴퓨터에만) |
 | `Private/<영문이름>/CLAUDE.md` | 나만 쓰는 규칙과 메모 (개인 층) | 아니오 |
 | `CLAUDE.local.md` (맨 위 폴더) | 개인 지침을 불러오는 한 줄 | 아니오 |
+| `.claude/settings.local.json` (맨 위 폴더) | 내 훅을 등록하는 자리 | 아니오 |
 | `Team/Members/<영문이름>.md` | 팀에 누가 있나 | 예 (팀 전체가 봄) |
 
 ## 1. 이미 등록됐는지 확인
@@ -73,6 +74,11 @@ joinedAt: <날짜>
    @Private/<영문이름>/CLAUDE.md
    ```
    이 파일은 `.gitignore`에 들어 있어 저장소에 올라가지 않는다. 다음 세션부터 개인 지침이 함께 읽힌다.
+3. 맨 위 폴더에 `.claude/settings.local.json`이 없으면 아래 내용으로 만든다. 있으면 건드리지 않는다.
+   ```json
+   { "hooks": {} }
+   ```
+   내 개인 훅은 스크립트를 `Private/<영문이름>/.claude/hooks/`에 두고 이 파일에 등록한다. 회사 공용 `.claude/settings.json`의 훅과 합쳐서 돈다. 이 파일도 `.gitignore`에 들어 있어 저장소에 올라가지 않는다.
 
 ## 5. 결과 알리기
 
@@ -80,10 +86,13 @@ joinedAt: <날짜>
 등록 완료: <영문이름> (<실명>)
 - 내 이름표: Private/<영문이름>/config.json
 - 개인 지침: Private/<영문이름>/CLAUDE.md (다음 세션부터 함께 읽힘)
+- 개인 훅 등록 자리: .claude/settings.local.json (내 훅은 여기에 등록)
 - 팀 명단: Team/Members/<영문이름>.md
 ```
 
-팀 명단을 저장소에 올리려면 "올려 줘"라고 말하면 된다고 안내한다. 올릴 때는 `Team/Members/<영문이름>.md` 하나만 올리고 `Private/`는 올리지 않는다. 커밋 메시지는 `chore: [<영문이름>] 팀 등록` 형식이다.
+팀 명단을 저장소에 올리려면 "올려 줘"라고 말하면 된다고 안내한다. 올리기는 `git` 스킬로 한다. 이때 올릴 파일은 `Team/Members/<영문이름>.md` 하나다. 커밋 메시지는 `chore: [<영문이름>] 팀 등록` 형식이다.
+
+끝으로 `env-check` 스킬로 환경을 한 번 점검하고, 다음부터는 "세션 시작"으로 일을 시작하면 된다고 안내한다. 다른 스킬(`session-start`, `env-check`)이 불렀으면 이 점검과 안내는 건너뛰고 부른 스킬로 돌아간다.
 
 ---
 
@@ -95,6 +104,7 @@ joinedAt: <날짜>
 Private/<영문이름>/
 ├─ config.json        이름표 (4-A)
 ├─ CLAUDE.md          개인 규칙
+├─ Tasks/             하던 일, 일마다 파일 하나 (session-start가 처음 만든다. 온보딩은 만들지 않는다)
 └─ .claude/
    ├─ scripts/        도구
    ├─ skills/         스킬 (dispatch가 찾아 실행)
@@ -109,6 +119,7 @@ Private/<영문이름>/
 
 이 폴더는 내 컴퓨터에만 있고 저장소에 올라가지 않는다. 나만 쓰는 것을 둔다.
 팀 모두가 쓸 것이면 저장소 맨 위에, 한 제품에 관한 것이면 그 프로젝트에 둔다.
+내 훅은 스크립트를 `.claude/hooks/`에 두고, 저장소 맨 위 `.claude/settings.local.json`에 등록한다.
 
 ## 나
 - 이름: <실명>
@@ -125,7 +136,7 @@ Private/<영문이름>/
 ```
 Projects/<프로젝트 이름>/
 ├─ CLAUDE.md          프로젝트 규칙
-├─ .gitignore         .env, *.env, CLAUDE.local.md, .claude/settings.local.json, .DS_Store, Thumbs.db
+├─ .gitignore         .env, .env.*(!.env.example), *.env, *.pem, *.key, CLAUDE.local.md, .claude/settings.local.json, .DS_Store, Thumbs.db
 ├─ Docs/
 │  ├─ README.md       자료 목차
 │  └─ reference/      요구사항, 회의록 같은 원본 (원문은 고치지 않음)
@@ -152,6 +163,8 @@ Projects/<프로젝트 이름>/
 1. [확인필요]
 ```
 
+`.claude/settings.json`은 그 프로젝트 폴더에서 Claude Code를 시작했을 때만 적용된다. 저장소 맨 위에서 시작한 세션에서는 이 파일의 훅과 거부 규칙이 돌지 않는다(공식 문서: 공유 settings.json은 세션을 시작한 작업 폴더 것을 읽는다). 프로젝트 안에서 일할 때는 그 폴더에서 Claude Code를 시작한다.
+
 `.claude/settings.json` 내용:
 
 ```json
@@ -159,7 +172,7 @@ Projects/<프로젝트 이름>/
   "permissions": {
     "deny": [
       "Read(./.env)",
-      "Read(./**/.env)",
+      "Read(**/.env)",
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(git reset --hard:*)"
