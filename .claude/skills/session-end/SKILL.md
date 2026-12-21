@@ -34,7 +34,7 @@ description: 대화를 마칠 때 한 일, 남은 일, 정한 것을 지금 고�
 
 AskUserQuestion으로 "일시정지 / 완료"를 묻는다. 남은 일에 `[진행]`·`[대기]`가 있으면 일시정지를 첫 선택지로, 없으면 완료를 첫 선택지로 둔다. 'Task 완료'로 불렸으면 묻지 않는다.
 
-완료면 `status: completed`로 고치고 `mkdir -p Private/<이름>/Tasks/Archive/<date '+%Y-%m'>` 뒤 그 폴더로 `mv -n`한다. 옮겨졌는지 확인하고, 같은 이름이 있어 안 옮겨졌으면 `-2`를 붙여 옮긴다.
+완료면 `status: completed`로 고치고 `mkdir -p "${CLAUDE_PROJECT_DIR}/Private/<이름>/Tasks/Archive/<date '+%Y-%m'>"` 뒤 그 폴더로 `mv -n`한다(경로는 모두 `${CLAUDE_PROJECT_DIR}/` 기준). 옮겨졌는지 확인하고, 같은 이름이 있어 안 옮겨졌으면 `-2`를 붙여 옮긴다.
 
 ## 4. 보여 주기
 
@@ -42,8 +42,8 @@ AskUserQuestion으로 "일시정지 / 완료"를 묻는다. 남은 일에 `[진�
 
 ## 5. 제안 두 줄
 
-1. `git status --short`에 바뀐 파일이 있으면 "올리려면 '올려 줘'라고 하세요"를 한 줄로 알린다.
-2. `Temp/`에 남은 것이 있으면 "'청소'라고 하면 지웁니다"를 한 줄로 알린다.
+1. `git -C "${CLAUDE_PROJECT_DIR}" status --short`에 바뀐 파일이 있으면 "올리려면 '올려 줘'라고 하세요"를 한 줄로 알린다.
+2. `${CLAUDE_PROJECT_DIR}/Temp/`에 남은 것이 있으면 "'청소'라고 하면 지웁니다"를 한 줄로 알린다.
 
 ## 하지 않는 것
 

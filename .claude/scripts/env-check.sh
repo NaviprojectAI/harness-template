@@ -91,7 +91,7 @@ else
   fi
 fi
 
-# 8. 받은 프로젝트 (session-start.sh와 같은 읽기·경로 검사)
+# 8. 받은 프로젝트 (session-start.sh와 같은 읽기·경로·주소 비교 규칙. 한쪽을 고치면 다른 쪽도 같게 유지할 것)
 # 경로 이름이 Projects/<이름> 꼴이면 0. 이름은 영문·숫자·._- 만, 점으로 시작하면 안 된다.
 path_ok() {
   rel="${1#Projects/}"
@@ -101,25 +101,45 @@ path_ok() {
   esac
   return 0
 }
+# 저장소 주소를 비교용으로 다듬는다 (session-start.sh의 norm_url과 같게 유지할 것).
+norm_url() {
+  local u
+  case "$1" in
+    *://*) u=$(printf '%s' "$1" | sed -E 's#^[A-Za-z+]+://##; s#^[^@/]+@##; s#^([^/:]+):[0-9]+/#\1/#') ;;
+    *) u=$(printf '%s' "$1" | sed -E 's#^([^@/]+@)?([^/:]+):#\2/#') ;;
+  esac
+  printf '%s' "$u" | sed -E 's#/+$##; s#\.git$##' | tr 'A-Z' 'a-z'
+}
 missing=""
+badp=""
 if [ -f Projects/INDEX.json ]; then
-  paths="$(grep -oE '"clone_path"[[:space:]]*:[[:space:]]*"[^"]*"' Projects/INDEX.json \
-    | sed -E 's/^"clone_path"[[:space:]]*:[[:space:]]*"(.*)"$/\1/')"
-  while IFS= read -r path; do
+  # 항목 단위로 끊어 읽는다 (항목 안에 중첩 객체나 } 든 문자열이 없을 때만 맞다)
+  chunks="$(tr '\r\n' '  ' < Projects/INDEX.json | tr '}' '\n')"
+  while IFS= read -r chunk; do
+    path="$(printf '%s' "$chunk" | sed -nE 's/.*"clone_path"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/p')"
     [ -n "$path" ] || continue
+    repo="$(printf '%s' "$chunk" | sed -nE 's/.*"repo"[[:space:]]*:[[:space:]]*"([^"]*)".*/\1/p')"
     if ! path_ok "$path"; then
-      missing="$missing$path:형식틀림 "
-    elif [ ! -e "$path/.git" ]; then
+      badp="$badp$path:형식틀림 "
+    elif [ -e "$path/.git" ]; then
+      if [ -n "$repo" ]; then
+        origin="$(git -C "$path" remote get-url origin 2>/dev/null)"
+        [ "$(norm_url "$origin")" = "$(norm_url "$repo")" ] || badp="$badp${path#Projects/}:받은 주소가 목록과 다름 "
+      fi
+    elif [ -e "$path" ] && { [ ! -d "$path" ] || [ -n "$(ls -A "$path" 2>/dev/null)" ]; }; then
+      badp="$badp${path#Projects/}:폴더만 있고 저장소가 아님 "
+    else
       missing="$missing${path#Projects/} "
     fi
   done <<EOP
-$paths
+$chunks
 EOP
 fi
-if [ -z "$missing" ]; then
+if [ -z "$missing$badp" ]; then
   ok "받은 프로젝트"
 else
-  warnl "받은 프로젝트: 아직 못 받음: $missing"
+  [ -z "$missing" ] || warnl "받은 프로젝트: 아직 못 받음: $missing"
+  [ -z "$badp" ] || warnl "받은 프로젝트: 확인 필요: $badp"
 fi
 
 # 9. 회사 이름. 검사 문구는 init.sh가 이 파일을 바꾸지 않도록 두 조각으로 만든다.

@@ -16,7 +16,7 @@ description: 업무 요청을 받아 회사 공용(저장소 맨 위), 프로젝
 ## 1. 확인
 
 ```
-bash .claude/scripts/list-skills.sh
+bash "${CLAUDE_PROJECT_DIR}/.claude/scripts/list-skills.sh"
 ```
 
 세 층의 스킬 이름과 설명이 나온다. 세션을 시작할 때 이미 같은 목록이 들어와 있어도, 그 뒤에 스킬이 늘었을 수 있으니 다시 돌린다.
@@ -39,6 +39,6 @@ bash .claude/scripts/list-skills.sh
 
 ## 알아 둘 것
 
-- 프로젝트 폴더의 훅과 거부 규칙(`Projects/<id>/.claude/settings.json`)은 그 프로젝트 폴더를 직접 열어 시작한 세션에서만 돈다. 저장소 맨 위에서 연 세션에서는 돌지 않는다.
+- 프로젝트 층에는 따로 도는 훅이 없다. Claude Code는 맨 위에서 켜고, 회사 설정이 `Projects/` 안까지 덮는다.
 - 회사 공용 훅은 맨 위 `.claude/settings.json`이 `.claude/hooks/`의 스크립트를 불러 돌린다.
 - 개인 훅은 맨 위 `.claude/settings.local.json`에 등록하면 돈다. 스크립트는 `Private/<이름>/.claude/hooks/`에 둔다.

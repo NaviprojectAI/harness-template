@@ -15,7 +15,7 @@ description: 대화를 시작할 때 환경 점검(env-check)을 먼저 돌리�
 
 ## 2. 최신 받기
 
-대화에 시작 훅 출력(`[{{COMPANY}}] 최신 자료 받기`)이 있으면 건너뛴다. 없으면(이어 열기 등으로 훅이 안 돈 경우) `bash "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh"`를 한 번 돌린다(경로는 저장소 맨 위 기준). 받기 로직은 그 스크립트에만 있다.
+대화에 시작 훅 출력(`[{{COMPANY}}] 최신 자료 받기`)이 있으면 건너뛴다. 없으면(이어 열기 등으로 훅이 안 돈 경우) `bash "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh"`를 한 번 돌린다(경로는 저장소 맨 위 기준). 받기 로직은 그 스크립트에만 있다. `${CLAUDE_PROJECT_DIR}`가 글자 그대로 남아 있으면 `git` 스킬 3절 안내대로 한다.
 
 ## 3. Task 고르기
 
@@ -45,13 +45,13 @@ Task는 일마다 파일 하나다. 꼴은 [`task-template.md`](references/task-
 1. 목표를 모르면 AskUserQuestion으로 묻는다. 대화에서 짐작한 후보 2~3개를 선택지로 내고 기타 입력을 받는다. 짐작할 단서가 없을 때만 한 줄로 글로 묻는다.
 2. 한글 제목과 영문 slug를 정한다. 묻지 않고, 만든 뒤 알린다.
 3. `date '+%Y%m%d'`로 파일 이름 `<YYYYMMDD>-<slug>.md`를 정한다. 같은 이름이 있으면 `-2`를 붙인다.
-4. `mkdir -p Private/<이름>/Tasks` 뒤 틀대로 쓴다. `status: paused`.
+4. `mkdir -p "${CLAUDE_PROJECT_DIR}/Private/<이름>/Tasks"` 뒤 틀대로 쓴다. `status: paused`.
 5. 지금 고른 Task로 삼는다.
 
 ## 4. 지금 상태
 
-1. `git status --short`로 바뀐 파일 수를 센다.
-2. 원격이 연결돼 있으면 `git rev-list --count @{u}..HEAD`로 올리지 않은 커밋 수를 센다. 연결이 없으면 "원격 없음"으로 적는다.
+1. `git -C "${CLAUDE_PROJECT_DIR}" status --short`로 바뀐 파일 수를 센다.
+2. 원격이 연결돼 있으면 `git -C "${CLAUDE_PROJECT_DIR}" rev-list --count @{u}..HEAD`로 올리지 않은 커밋 수를 센다. 연결이 없으면 "원격 없음"으로 적는다.
 
 ## 5. 요약
 

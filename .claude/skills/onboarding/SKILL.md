@@ -34,10 +34,10 @@ description: 이 저장소를 처음 쓰는 사람을 등록한다. 내 이름�
 ## 3. 저장소 최신으로 받기
 
 ```
-git pull --ff-only
+git -C "${CLAUDE_PROJECT_DIR}" pull --ff-only
 ```
 
-저장소 주소가 아직 없어서 실패하면 그대로 4단계로 간다. 그 밖의 실패는 이유를 그대로 보여 주고 멈춘다.
+저장소 주소가 아직 없어서 실패하면 그대로 4단계로 간다. 내 커밋과 남의 커밋이 갈라져 실패했으면 `git` 스킬 4절대로 합친다. 그 밖의 실패는 이유를 그대로 보여 주고 멈춘다.
 
 ## 4. 파일 만들기
 
@@ -136,16 +136,14 @@ Private/<영문이름>/
 ```
 Projects/<프로젝트 이름>/
 ├─ CLAUDE.md          프로젝트 규칙
-├─ .gitignore         .env, .env.*(!.env.example), *.env, *.pem, *.key, CLAUDE.local.md, .claude/settings.local.json, .DS_Store, Thumbs.db
+├─ .gitignore         .env, .env.*(!.env.example), *.env, *.pem, *.key, CLAUDE.local.md, .claude/settings.local.json, .DS_Store, Thumbs.db, /Private/, /Temp/
 ├─ Docs/
 │  ├─ README.md       자료 목차
 │  └─ reference/      요구사항, 회의록 같은 원본 (원문은 고치지 않음)
 └─ .claude/
-   ├─ settings.json   막는 장치 (아래)
    ├─ scripts/        도구
    ├─ skills/         스킬
-   ├─ agents/         서브에이전트
-   └─ hooks/          훅
+   └─ agents/         서브에이전트
 ```
 
 `CLAUDE.md` 내용:
@@ -163,20 +161,4 @@ Projects/<프로젝트 이름>/
 1. [확인필요]
 ```
 
-`.claude/settings.json`은 그 프로젝트 폴더에서 Claude Code를 시작했을 때만 적용된다. 저장소 맨 위에서 시작한 세션에서는 이 파일의 훅과 거부 규칙이 돌지 않는다(공식 문서: 공유 settings.json은 세션을 시작한 작업 폴더 것을 읽는다). 프로젝트 안에서 일할 때는 그 폴더에서 Claude Code를 시작한다.
-
-`.claude/settings.json` 내용:
-
-```json
-{
-  "permissions": {
-    "deny": [
-      "Read(./.env)",
-      "Read(**/.env)",
-      "Bash(git push --force:*)",
-      "Bash(git push -f:*)",
-      "Bash(git reset --hard:*)"
-    ]
-  }
-}
-```
+Claude Code는 회사 저장소 맨 위에서 켠다. 막는 규칙은 회사 설정이 `Projects/` 안까지 덮는다.

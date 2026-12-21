@@ -9,7 +9,7 @@ description: 이 컴퓨터에서 하네스가 돌 준비가 됐는지 점검한�
 
 ## 1. 점검 돌리기
 
-`bash "${CLAUDE_PROJECT_DIR}/.claude/scripts/env-check.sh"`를 돌린다. 경로는 저장소 맨 위 기준이다. 줄마다 `OK`, `WARN`, `FAIL`로 시작하고 끝 줄은 `결과: 실패 N, 주의 N`이다.
+`bash "${CLAUDE_PROJECT_DIR}/.claude/scripts/env-check.sh"`를 돌린다. 경로는 저장소 맨 위 기준이다. `${CLAUDE_PROJECT_DIR}`가 글자 그대로 남아 있으면 `git` 스킬 3절 안내대로 한다. 줄마다 `OK`, `WARN`, `FAIL`로 시작하고 끝 줄은 `결과: 실패 N, 주의 N`이다.
 
 모두 OK면 "환경 점검: 통과" 한 줄로 끝낸다. 세션 시작에서 불렸으면 바로 돌아간다.
 
@@ -26,7 +26,14 @@ FAIL과 WARN 줄마다 아래 표를 따른다.
 | 개인 설정 자리 | `onboarding`을 다시 실행한다 |
 | 올리지 않을 파일 보호 | 안내만. `.gitignore`는 팀 공용이라 관리자가 고친다 |
 | 원격 연결 | 안내만. 관리자에게 저장소 주소를 받아 연결한다 |
-| 받은 프로젝트 | `bash "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh"`를 다시 실행한다. 또 실패하면 저장소 주소와 로그인을 확인하라고 알린다. 스크립트가 "형식틀림"을 내면 관리자가 `Projects/INDEX.json`의 `clone_path`를 `Projects/<이름>` 꼴로 고친다 |
+| 받은 프로젝트 | `bash "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.sh"`를 다시 실행한다. 또 실패하면 아래 문구별로 안내한다 |
+| 받기 문구: 형식틀림 / 위치가 Projects/<이름> 꼴이 아니라 건너뜀 | 관리자가 `Projects/INDEX.json`의 `clone_path`를 `Projects/<이름>` 꼴로 고친다 |
+| 받기 문구: 받은 저장소 주소가 목록과 달라 건너뜀 | 안내만. 관리자가 `Projects/INDEX.json`의 `repo`와 그 폴더의 원격 주소 중 맞는 쪽을 정한다 |
+| 받기 문구: 폴더는 있지만 저장소가 아니라 건너뜀 | 안내만. 그 폴더가 비었거나 다른 파일이면 옮기거나 지운 뒤 다시 받게 한다. 지우는 일은 사용자에게 확인받는다 |
+| 받기 문구: 저장소 주소를 못 읽어 건너뜀 | 안내만. 관리자가 `Projects/INDEX.json`의 `repo` 칸을 확인한다 |
+| 받기 실패: 로그인·인터넷 | 인터넷 연결과 저장소 로그인(`gh auth status` 등)을 확인하라고 알린다 |
+| 받기 실패: 갈라짐 | 내 커밋과 남의 커밋이 갈라진 것이다. `git` 스킬 4절대로 사용자가 원하면 합친다 |
+| 받기 실패: 겹침 | 내가 고치던 파일과 겹친 것이다. `git` 스킬 4절대로 먼저 올릴지 사용자에게 묻는다 |
 | 회사 이름 | 안내만. 관리자가 `init.sh "회사명"`을 한 번 돌린다. 팀 공용 파일이 바뀐다 |
 
 ## 3. 다시 점검

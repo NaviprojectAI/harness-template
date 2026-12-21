@@ -36,26 +36,44 @@ description: 바꾼 파일을 저장소에 올리고 최신 자료를 받아 온
 
 ## 3. 올리는 절차
 
-1. `git status`로 바뀐 파일을 보여 준다.
-2. 올릴 파일만 이름으로 `git add <파일>` 한다. `git add -A`와 `git add .`는 쓰지 않는다.
+아래 git 명령은 모두 `git -C "${CLAUDE_PROJECT_DIR}" ...` 꼴로 쓴다(프로젝트 저장소는 5절). 대화 중에 `cd`했거나 프로젝트 폴더에 있어도 엉뚱한 저장소에 커밋되지 않게 하려는 것이다. 파일 이름은 저장소 맨 위 기준이다.
+
+명령의 `${CLAUDE_PROJECT_DIR}`는 스킬을 읽을 때 저장소 맨 위 경로로 바뀐다. 글자 그대로 남아 있으면 시작 출력의 `저장소 맨 위:` 경로를 넣어 쓴다. 다른 스킬의 같은 꼴 명령도 마찬가지다.
+
+1. `git -C "${CLAUDE_PROJECT_DIR}" status`로 바뀐 파일을 보여 준다.
+2. 올릴 파일만 이름으로 `git -C "${CLAUDE_PROJECT_DIR}" add <파일>` 한다. `git add -A`와 `git add .`는 쓰지 않는다.
 3. 아래는 절대 올리지 않는다. 바뀐 파일에 있으면 빼고 알린다.
    - `Private/` 안의 모든 것
    - `CLAUDE.local.md`
    - `.claude/settings.local.json`
    - `.env`, `.env.*`(`.env.example`은 올려도 됨), `*.env`
    - `*.pem`, `*.key`
-4. 커밋 직전에 `git diff --cached --name-only`로 올라갈 파일 목록을 사용자에게 보여 준다. 뜻밖의 파일이 있으면 `git restore --staged <파일>`로 뺀다.
-5. 1절 규칙대로 메시지를 만들어 사용자에게 보여 주고, 확인을 받은 뒤 커밋한다.
-6. 푸시도 사용자에게 확인받은 뒤에 한다. 거절당하면 강제로 밀어 넣지 않는다. `git pull --ff-only`로 받아 온 뒤 다시 올리고, 그래도 안 되면 멈추고 사용자에게 상황을 설명한다.
-7. 훅이 막으면 안내 문구대로 메시지를 고쳐 새로 커밋한다.
+4. 커밋 직전에 `git -C "${CLAUDE_PROJECT_DIR}" diff --cached --name-only`로 올라갈 파일 목록을 사용자에게 보여 준다. 뜻밖의 파일이 있으면 `git -C "${CLAUDE_PROJECT_DIR}" restore --staged <파일>`로 뺀다.
+5. 1절 규칙대로 메시지를 만들어 사용자에게 보여 주고, 확인을 받은 뒤 `git -C "${CLAUDE_PROJECT_DIR}" commit -m "..."`로 커밋한다.
+6. 푸시도 사용자에게 확인받은 뒤 `git -C "${CLAUDE_PROJECT_DIR}" push`로 한다. 강제로 밀어 넣지 않는다.
+7. 푸시가 거절되면 거절 문구를 읽는다.
+   - `rejected`와 함께 `fetch first` 또는 `non-fast-forward`가 있으면 남이 먼저 올려서 갈라진 것이다. 아래 순서로 합친다.
+   - 그 밖의 거절(인증, 권한, 보호 브랜치, 서버 훅)은 원문을 그대로 보여 주고 멈춘다.
+
+   1. 사용자에게 "남이 먼저 올려서 갈라졌습니다. 남의 커밋 위에 내 커밋을 다시 얹겠습니다"라고 알리고 `git -C "${CLAUDE_PROJECT_DIR}" pull --rebase --autostash`를 한다. 아직 커밋하지 않은 내 변경은 `--autostash`가 잠시 치워 뒀다가 되돌려 놓는다.
+   2. 출력에 `Applying autostash resulted in conflicts`가 있거나 `git -C "${CLAUDE_PROJECT_DIR}" status --short`에 충돌 줄이 있으면, 알리고 멈춘다. 이때 스태시가 남아 있어도 `stash drop`은 하지 않는다.
+   3. 깨끗하게 합쳐졌으면 합쳐진 커밋 목록(`git -C "${CLAUDE_PROJECT_DIR}" log --oneline @{u}..HEAD`)을 보여 주고, 다시 푸시해도 되는지 확인받는다. 처음 푸시 승인은 합치기 전 상태에 대한 것이라 이어 쓰지 않는다. 승인되면 푸시한다.
+   4. 다시 푸시해도 실패하면 멈추고 상황을 설명한다.
+   5. 합치다 충돌이 나면 `git -C "${CLAUDE_PROJECT_DIR}" diff --name-only --diff-filter=U`로 겹친 파일을 확인하고, `git -C "${CLAUDE_PROJECT_DIR}" rebase --abort`로 원래 상태로 되돌린다. 어느 파일이 겹쳤는지 보여 주고 멈춘다. 충돌을 임의로 풀지 않는다.
+8. 훅이 막으면 안내 문구대로 메시지를 고쳐 새로 커밋한다.
 
 ## 4. 받아 오기
 
-"받아 와"라고 하면 `git pull --ff-only`를 한다. 내가 고치던 파일과 겹쳐 실패하면 이유를 보여 주고, 먼저 올릴지 사용자에게 묻는다.
+"받아 와"라고 하면 `git -C "${CLAUDE_PROJECT_DIR}" pull --ff-only`를 한다.
+
+실패하면 이유를 쉬운 말로 보여 준다.
+
+1. 내 커밋과 남의 커밋이 갈라진 경우: 사용자가 원하면 `git -C "${CLAUDE_PROJECT_DIR}" pull --rebase --autostash`로 합친다. 충돌이 나면 3절 7번 5항과 같이 `rebase --abort`로 되돌리고 겹친 파일을 알린 뒤 멈춘다.
+2. 내가 고치던 파일과 겹친 경우: 먼저 올릴지 사용자에게 묻는다.
 
 ## 5. 프로젝트 저장소
 
-`Projects/<id>/`는 회사 저장소와 별개의 저장소다. 따로 커밋하고 따로 올린다. 저장소 맨 위에서 Claude Code를 열고 `git -C Projects/<id> commit ...`으로 커밋해도 회사 형식 검사가 그 커밋에 똑같이 걸린다. 프로젝트 폴더에서 직접 열었을 때는 그 프로젝트의 훅이 따로 있는 경우만 검사된다.
+`Projects/<id>/`는 회사 저장소와 별개의 저장소다. 따로 커밋하고 따로 올린다. 프로젝트 저장소의 git 명령은 `git -C "${CLAUDE_PROJECT_DIR}/Projects/<id>" ...` 꼴로 쓰고, 3절의 절차를 같은 순서로 따른다. 저장소 맨 위에서 Claude Code를 열고 이 꼴로 커밋해도 회사 형식 검사가 그 커밋에 똑같이 걸린다.
 
 ## 6. 막혀 있는 것
 
