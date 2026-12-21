@@ -11,9 +11,9 @@ description: 바꾼 파일을 저장소에 올리고 최신 자료를 받아 온
 
 1. 형식은 `{type}: [{멤버}] {요약}`입니다. 정규식:
    ```
-   ^(feat|fix|refactor|docs|test|chore|style): \[<내 영문 이름>\] .{1,72}$
+   ^(feat|fix|refactor|docs|test|chore|style): \[<내 에이전트 이름>\] .{1,72}$
    ```
-2. 예: `docs: [<내 영문 이름>] 주간회의록 추가`, `fix: [<내 영문 이름>] 제안서 초안의 마감일 오기 수정`.
+2. 예: `docs: [<내 에이전트 이름>] 주간회의록 추가`, `fix: [<내 에이전트 이름>] 제안서 초안의 마감일 오기 수정`.
 3. 누가 올렸는지는 `[멤버]`로 구분합니다. 멤버 = `Private/<이름>/config.json`의 `name`.
 4. 규칙에 안 맞거나 멤버 이름이 내 이름표와 다르면 `.claude/hooks/check-commit.sh`가 커밋을 막습니다.
 
